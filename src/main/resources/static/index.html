@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring machines industrielles</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/user-profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-industry"></i> Suivi de Production Industrielle</h1>
+        
+        <div class="main-controls">
+            <button id="startGlobalSim" class="btn-large">
+                <i class="fas fa-play"></i> Démarrer simulation GLOBALE
+            </button>
+            <button id="stopGlobalSim" class="btn-large">
+                <i class="fas fa-stop"></i> Arrêter simulation GLOBALE
+            </button>
+            <button id="refreshBtn" class="btn-large">
+                <i class="fas fa-sync-alt"></i> Actualiser
+            </button>
+            <button id="toggleAddMachine" class="btn-large">
+                <i class="fas fa-plus-circle"></i> Ajouter machine
+            </button>
+            <a href="dashboard.html" class="btn-large" style="text-decoration: none;">
+                <i class="fas fa-chart-line"></i> Dashboard Production
+            </a>
+        </div>
+
+        <div id="simulationStatus" class="simulation-status" style="display:none;">
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text"><i class="fas fa-bolt"></i> Simulation en cours</span>
+            </div>
+            <div class="record-counter">
+                <i class="fas fa-database"></i> Enregistrements: <span id="recordCount">0</span>
+            </div>
+        </div>
+
+        <div id="addMachineForm" class="modal-form" style="display:none;">
+            <h3><i class="fas fa-cog"></i> Ajouter une nouvelle machine</h3>
+            <form id="machineForm">
+                <div class="form-group">
+                    <label for="machName">Nom de la machine</label>
+                    <input type="text" id="machName" required placeholder="ex: Chaîne d'assemblage 1">
+                </div>
+                <div class="form-group">
+                    <label for="machType">Type</label>
+                    <input type="text" id="machType" required placeholder="ex: Conveyor, Press, Robot...">
+                </div>
+                <div class="form-group">
+                    <label for="machLocation">Localisation</label>
+                    <input type="text" id="machLocation" required placeholder="ex: Atelier A">
+                </div>
+                <div class="form-group">
+                    <label for="machStatus">Statut</label>
+                    <select id="machStatus">
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="STOPPED">STOPPED</option>
+                        <option value="MAINTENANCE">MAINTENANCE</option>
+                    </select>
+                </div>
+                <div class="form-buttons">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                    <button type="button" id="cancelAddMachine" class="btn-cancel">
+                        <i class="fas fa-times"></i> Annuler
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="layout">
+            <div class="left-panel">
+                <div class="machines-section">
+                    <h2><i class="fas fa-robot"></i> Machines Disponibles</h2>
+                    <div id="machinesList" class="machines-list"></div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div id="machineDetail" class="machine-detail" style="display:none;">
+                    <h2><i class="fas fa-tools"></i> Contrôle Machine</h2>
+                    <div class="detail-info">
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-id-badge"></i> ID</span>
+                            <span id="detailId" class="value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-tag"></i> Nom</span>
+                            <span id="detailName" class="value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-cogs"></i> Type</span>
+                            <span id="detailType" class="value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-map-marker-alt"></i> Localisation</span>
+                            <span id="detailLocation" class="value">-</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label"><i class="fas fa-info-circle"></i> Statut</span>
+                            <span id="detailStatus" class="value status-badge">-</span>
+                        </div>
+                    </div>
+
+                    <div class="control-buttons">
+                        <button id="activateBtn" class="btn-control btn-activate">
+                            <i class="fas fa-power-off"></i> ACTIVER
+                        </button>
+                        <button id="stopBtn" class="btn-control btn-stop">
+                            <i class="fas fa-hand-paper"></i> ARRÊTER
+                        </button>
+                        <button id="maintenanceBtn" class="btn-control btn-maintenance">
+                            <i class="fas fa-wrench"></i> MAINTENANCE
+                        </button>
+                        <button id="deleteBtn" class="btn-control btn-delete">
+                            <i class="fas fa-trash-alt"></i> SUPPRIMER
+                        </button>
+                    </div>
+                </div>
+
+                <div id="noSelection" class="no-selection">
+                    <p><i class="fas fa-mouse-pointer"></i> Sélectionnez une machine pour la contrôler</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script src="js/user-profile.js"></script>
+</body>
+</html>

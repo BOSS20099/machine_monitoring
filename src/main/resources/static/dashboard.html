@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Production - Monitoring</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/user-profile.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-chart-line"></i> Dashboard Production en Temps Réel</h1>
+            <div class="header-controls">
+                <a href="index.html" class="btn-nav">
+                    <i class="fas fa-arrow-left"></i> Retour au Monitoring
+                </a>
+                <button id="dashboardRefresh" class="btn-nav">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                </button>
+                <button id="dashboardClearData" class="btn-nav btn-danger">
+                    <i class="fas fa-trash-alt"></i> Effacer données
+                </button>
+            </div>
+        </div>
+
+        <!-- Section des notifications -->
+        <div id="notificationsContainer" class="notifications-container"></div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card stats-card">
+                <div class="card-header">
+                    <span><i class="fas fa-chart-bar"></i> Statistiques Globales</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-database"></i> Total Enregistrements</div>
+                        <div class="stat-value" id="totalRecords">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-boxes"></i> Quantité Totale</div>
+                        <div class="stat-value" id="totalQuantity">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-clock"></i> Durée Moyenne (min)</div>
+                        <div class="stat-value" id="avgDuration">0</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label"><i class="fas fa-robot"></i> Machines Actives</div>
+                        <div class="stat-value" id="activeMachines">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section des Alertes -->
+        <div class="dashboard-card alerts-card">
+            <div class="card-header">
+                <span><i class="fas fa-exclamation-triangle"></i> Alertes en Temps Réel</span>
+                <button id="clearAlertsBtn" class="btn-nav btn-danger" style="font-size: 0.8em; padding: 8px 14px;">
+                    <i class="fas fa-broom"></i> Effacer alertes
+                </button>
+            </div>
+            <div id="alertsList" class="alerts-list">
+                <p style="text-align:center; padding: 20px; color: #999;">
+                    <i class="fas fa-check-circle"></i> Aucune alerte pour le moment
+                </p>
+            </div>
+        </div>
+
+        <!-- Graphiques côte à côte -->
+        <div class="charts-container">
+            <div class="dashboard-card chart-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-area"></i> Production en Temps Réel
+                </div>
+                <div style="position: relative; height: 350px;">
+                    <canvas id="productionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-card chart-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i> Répartition de Production (Total)
+                </div>
+                <div style="position: relative; height: 350px; display: flex; align-items: center; justify-content: center;">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card productions-card">
+            <div class="card-header">
+                <span><i class="fas fa-list-alt"></i> Enregistrements de Production</span>
+                <div class="production-filters">
+                    <input type="text" id="filterMachine" placeholder="Filtrer par machine..." class="filter-input">
+                    <select id="filterStatus" class="filter-select">
+                        <option value="">Tous les statuts</option>
+                        <option value="ACTIVE">ACTIVE</option>
+                        <option value="STOPPED">STOPPED</option>
+                        <option value="MAINTENANCE">MAINTENANCE</option>
+                    </select>
+                </div>
+            </div>
+            <div class="productions-table-wrapper">
+                <table class="productions-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-cog"></i> Machine</th>
+                            <th><i class="fas fa-info-circle"></i> Statut</th>
+                            <th><i class="fas fa-list-ol"></i> Enregistrements</th>
+                            <th><i class="fas fa-box"></i> Quantité Totale</th>
+                            <th><i class="fas fa-stopwatch"></i> Durée Moyenne (min)</th>
+                            <th><i class="fas fa-clock"></i> Dernière Production</th>
+                            <th><i class="fas fa-cogs"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productionsList">
+                        <tr><td colspan="7" style="text-align:center; padding: 30px;">
+                            <i class="fas fa-spinner fa-spin"></i> Chargement...
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dashboard-card machines-card">
+            <div class="card-header">
+                <i class="fas fa-robot"></i> Aperçu des Machines
+            </div>
+            <div class="machines-grid" id="machinesGrid">
+                <p style="text-align:center; padding: 20px;">
+                    <i class="fas fa-spinner fa-spin"></i> Chargement...
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour afficher les détails de production -->
+    <div id="detailsModal" class="details-modal" style="display: none;">
+        <div class="details-modal-content">
+            <div class="details-modal-header">
+                <h2 id="modalTitle"><i class="fas fa-info-circle"></i> Détails de Production</h2>
+                <button class="btn-close" onclick="closeDetailsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="modalBody" class="details-modal-body">
+            </div>
+            <div class="details-modal-footer">
+                <button class="btn-nav" onclick="closeDetailsModal()">
+                    <i class="fas fa-times-circle"></i> Fermer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+    <script src="js/user-profile.js"></script>
+</body>
+</html>
